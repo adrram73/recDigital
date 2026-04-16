@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Visualizador de Condicionales | If e If-Else </title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: linear-gradient(145deg, #f0f7ff 0%, #e9eef5 100%);
+            color: #1a2c3e;
+            padding: 1.5rem;
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        .contenedor-principal {
+            max-width: 1300px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(1px);
+            border-radius: 2rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cabecera {
+            background: #0b2b3b;
+            color: white;
+            padding: 1.2rem 2rem;
+            text-align: center;
+        }
+
+        .cabecera h1 {
+            font-size: 1.8rem;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .cabecera h1 span {
+            background: #ffb74d;
+            padding: 0.2rem 0.8rem;
+            border-radius: 60px;
+            font-size: 1rem;
+            color: #1e2f3a;
+        }
+
+        .cabecera p {
+            margin-top: 0.4rem;
+            opacity: 0.85;
+            font-size: 0.9rem;
+        }
+
+        .area-entrada {
+            background: white;
+            padding: 1.8rem 2rem;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .selector-estructura {
+            margin-bottom: 1.5rem;
+        }
+
+        .selector-estructura label {
+            font-weight: 700;
+            display: block;
+            margin-bottom: 0.6rem;
+            color: #0f4c5f;
+            font-size: 1rem;
+        }
+
+        .botones-estructura {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-estructura {
+            flex: 0 1 auto;
+            min-width: 120px;
+            background: #eef2f9;
+            border: none;
+            padding: 0.7rem 1.2rem;
+            border-radius: 2.5rem;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: monospace;
+            color: #1e4663;
+        }
+
+        .btn-estructura.activo {
+            background: #2c7da0;
+            color: white;
+            box-shadow: 0 4px 10px rgba(44,125,160,0.3);
+        }
+
+        .grupo-parametros {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            margin: 1.5rem 0 1.2rem 0;
+            align-items: flex-end;
+        }
+
+        .caja-parametro {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .caja-parametro label {
+            display: block;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            color: #2c6979;
+            margin-bottom: 0.3rem;
+        }
+
+        .caja-parametro input, .caja-parametro select {
+            width: 100%;
+            padding: 0.7rem;
+            border-radius: 1rem;
+            border: 1.5px solid #cbdbe2;
+            font-weight: 500;
+            text-align: center;
+            font-size: 1rem;
+            background: #fefefe;
+            transition: 0.2s;
+        }
+
+        .caja-parametro input:focus, .caja-parametro select:focus {
+            border-color: #2c7da0;
+            outline: none;
+            box-shadow: 0 0 0 2px #9ac7db;
+        }
+
+        .caja-parametro input.error-entrada, .caja-parametro select.error-entrada {
+            border-color: #e53e3e;
+            background-color: #fff5f5;
+        }
+
+        .btn-simular {
+            background: #1f7b4d;
+            color: white;
+            border: none;
+            padding: 0.7rem 2rem;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 2.5rem;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 0.5rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            min-width: 180px;
+        }
+
+        .btn-simular:hover {
+            background: #0f5f3a;
+            transform: scale(0.98);
+        }
+
+        .nota-informativa {
+            font-size: 0.75rem;
+            background: #f0f3f8;
+            border-radius: 1rem;
+            padding: 0.4rem 1rem;
+            margin-top: 1rem;
+            color: #2c5a6e;
+        }
+
+        .mensaje-error-global {
+            background: #fed7d7;
+            color: #c53030;
+            padding: 0.5rem 1rem;
+            border-radius: 1rem;
+            font-size: 0.8rem;
+            margin-top: 0.8rem;
+            font-weight: 500;
+            display: none;
+        }
+
+        .mensaje-error-global.mostrar {
+            display: block;
+        }
+
+        .area-resultados {
+            background: #f8fafd;
+            padding: 1.8rem 2rem;
+        }
+
+        .info-estructura {
+            background: #eef2fc;
+            border-radius: 1.2rem;
+            padding: 0.8rem 1.2rem;
+            margin-bottom: 1.5rem;
+            font-family: monospace;
+            font-size: 0.95rem;
+            border-left: 6px solid #2c7da0;
+        }
+
+        .contenedor-visual {
+            background: #11161c;
+            border-radius: 1.2rem;
+            padding: 1.2rem;
+            color: #bbf0ff;
+            font-family: 'Courier New', monospace;
+            margin-bottom: 1rem;
+            min-height: 250px;
+            max-height: 450px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .linea-evaluacion {
+            display: flex;
+            align-items: baseline;
+            flex-wrap: wrap;
+            background: #1e2a32;
+            margin: 4px 0;
+            padding: 8px 14px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            transition: all 0.15s;
+        }
+
+        .linea-evaluacion.verdadero {
+            border-left: 4px solid #4caf50;
+        }
+
+        .linea-evaluacion.falso {
+            border-left: 4px solid #f44336;
+        }
+
+        .indice-evaluacion {
+            font-weight: bold;
+            background: #ffb347;
+            color: #1e2a32;
+            border-radius: 30px;
+            padding: 0 10px;
+            margin-right: 14px;
+            font-size: 0.75rem;
+            line-height: 1.8;
+        }
+
+        .resultado-final {
+            background: #0d2b3e;
+            border-radius: 1rem;
+            padding: 12px;
+            margin-top: 12px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+        .resultado-final.verdadero {
+            background: #1b5e2a;
+            color: #c8e6c9;
+        }
+
+        .resultado-final.falso {
+            background: #8b1e1e;
+            color: #ffcdd2;
+        }
+
+        .mensaje-educativo {
+            background: #2a4a6e;
+            border-left: 5px solid #ffb347;
+            padding: 12px 16px;
+            margin-top: 12px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            color: #ffecb3;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .vacio-simulacion {
+            color: #8aaec0;
+            text-align: center;
+            padding: 2rem;
+            font-style: italic;
+        }
+
+        .estado-badge {
+            background: #e2eaf5;
+            border-radius: 1rem;
+            padding: 0.5rem 1rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+            text-align: center;
+            margin-top: 1rem;
+            color: #1e4663;
+        }
+
+        @media (max-width: 760px) {
+            body {
+                padding: 0.8rem;
+            }
+            .area-entrada, .area-resultados {
+                padding: 1.2rem;
+            }
+            .grupo-parametros {
+                gap: 0.8rem;
+            }
+            .btn-estructura {
+                min-width: 100px;
+                padding: 0.5rem 0.8rem;
+                font-size: 0.85rem;
+            }
+            .btn-simular {
+                width: 100%;
+            }
+        }
+
+        button {
+            user-select: none;
+        }
+    </style>
+</head>
+<body>
+<div class="contenedor-principal">
+    <div class="cabecera">
+        <h1>ESTRUCTURAS CONDICIONALES <span>If · If-Else</span></h1>
+        <p>Recurso educativo digital | Simulacion paso a paso | Visualiza como se evalúan las condiciones</p>
+    </div>
+
+    <div class="area-entrada">
+        <div class="selector-estructura">
+            <label>1. Elige el tipo de estructura condicional:</label>
+            <div class="botones-estructura" id="botonesEstructura">
+                <button data-estructura="if" class="btn-estructura activo">if simple</button>
+                <button data-estructura="ifelse" class="btn-estructura">if-else</button>
+            </div>
+        </div>
+
+        <div id="panelesParametros">
+            <div id="panelIf" class="panel-parametros">
+                <div class="grupo-parametros">
+                    <div class="caja-parametro">
+                        <label>Valor a evaluar</label>
+                        <input type="number" id="ifValor" value="10" step="1">
+                    </div>
+                    <div class="caja-parametro">
+                        <label>Operador</label>
+                        <select id="ifOperador">
+                            <option value=">">Mayor que (>)</option>
+                            <option value="<">Menor que (<)</option>
+                            <option value=">=">Mayor o igual (>=)</option>
+                            <option value="<=">Menor o igual (<=)</option>
+                            <option value="==">Igual (==)</option>
+                            <option value="!=">Diferente (!=)</option>
+                        </select>
+                    </div>
+                    <div class="caja-parametro">
+                        <label>Comparar con</label>
+                        <input type="number" id="ifComparar" value="5" step="1">
+                    </div>
+                </div>
+                <div class="nota-informativa">if (valor operador comparar) { // Bloque que se ejecuta si es verdadero }</div>
+            </div>
+
+            <div id="panelIfElse" class="panel-parametros" style="display:none;">
+                <div class="grupo-parametros">
+                    <div class="caja-parametro">
+                        <label>Valor a evaluar</label>
+                        <input type="number" id="ieValor" value="10" step="1">
+                    </div>
+                    <div class="caja-parametro">
+                        <label>Operador</label>
+                        <select id="ieOperador">
+                            <option value=">">Mayor que (>)</option>
+                            <option value="<">Menor que (<)</option>
+                            <option value=">=">Mayor o igual (>=)</option>
+                            <option value="<=">Menor o igual (<=)</option>
+                            <option value="==">Igual (==)</option>
+                            <option value="!=">Diferente (!=)</option>
+                        </select>
+                    </div>
+                    <div class="caja-parametro">
+                        <label>Comparar con</label>
+                        <input type="number" id="ieComparar" value="5" step="1">
+                    </div>
+                </div>
+                <div class="nota-informativa">if (condicion) { // Bloque verdadero } else { // Bloque falso }</div>
+            </div>
+        </div>
+
+        <div id="errorGlobal" class="mensaje-error-global"></div>
+        
+        <button id="botonSimular" class="btn-simular">SIMULAR CONDICIONAL</button>
+    </div>
+
+    <div class="area-resultados">
+        <div class="info-estructura" id="descripcionEstructura">
+            <strong>If simple</strong>: Ejecuta un bloque de código solo si la condición es verdadera.
+        </div>
+        <div id="contenedorVisual" class="contenedor-visual">
+            <div class="vacio-simulacion">Selecciona una estructura y valores, luego presiona SIMULAR CONDICIONAL</div>
+        </div>
+        <div class="estado-badge" id="estadoSimulacion">
+            Esperando simulacion...
+        </div>
+    </div>
+</div>
+
+<script>
+    let estructuraActual = 'if';
+    
+    const botonesEstructura = document.querySelectorAll('.btn-estructura');
+    const botonSimular = document.getElementById('botonSimular');
+    const contenedorVisual = document.getElementById('contenedorVisual');
+    const descripcionEstructura = document.getElementById('descripcionEstructura');
+    const estadoSimulacion = document.getElementById('estadoSimulacion');
+    const errorGlobal = document.getElementById('errorGlobal');
+    
+    const panelIf = document.getElementById('panelIf');
+    const panelIfElse = document.getElementById('panelIfElse');
+    
+    function ocultarTodosPaneles() {
+        panelIf.style.display = 'none';
+        panelIfElse.style.display = 'none';
+    }
+    
+    function activarEstructura(estructura) {
+        estructuraActual = estructura;
+        botonesEstructura.forEach(btn => {
+            const btnEstructura = btn.getAttribute('data-estructura');
+            if (btnEstructura === estructura) {
+                btn.classList.add('activo');
+            } else {
+                btn.classList.remove('activo');
+            }
+        });
+        
+        ocultarTodosPaneles();
+        if (estructura === 'if') {
+            panelIf.style.display = 'block';
+            descripcionEstructura.innerHTML = '<strong>If simple</strong>: Ejecuta un bloque de código solo si la condición es verdadera. Si es falsa, no hace nada.';
+        } else if (estructura === 'ifelse') {
+            panelIfElse.style.display = 'block';
+            descripcionEstructura.innerHTML = '<strong>If-else</strong>: Ejecuta un bloque si la condición es verdadera, y otro bloque diferente si es falsa.';
+        }
+        
+        if(estadoSimulacion) {
+            estadoSimulacion.innerHTML = `Estructura cambiada a ${estructura === 'if' ? 'IF simple' : 'IF-ELSE'}. Presiona "SIMULAR CONDICIONAL" para ejecutar.`;
+        }
+        errorGlobal.classList.remove('mostrar');
+        errorGlobal.innerHTML = '';
+    }
+    
+    function evaluarCondicion(valor, operador, comparar) {
+        switch(operador) {
+            case '>': return valor > comparar;
+            case '<': return valor < comparar;
+            case '>=': return valor >= comparar;
+            case '<=': return valor <= comparar;
+            case '==': return valor == comparar;
+            case '!=': return valor != comparar;
+            default: return false;
+        }
+    }
+    
+    function obtenerTextoOperador(operador) {
+        const opMap = {
+            '>': '>', '<': '<', '>=': '>=', '<=': '<=', '==': '==', '!=': '!='
+        };
+        return opMap[operador] || operador;
+    }
+    
+    function simularIf() {
+        const valor = parseFloat(document.getElementById('ifValor').value);
+        const operador = document.getElementById('ifOperador').value;
+        const comparar = parseFloat(document.getElementById('ifComparar').value);
+        
+        if (isNaN(valor) || isNaN(comparar)) {
+            errorGlobal.innerHTML = 'Error: Ingrese valores numéricos válidos.';
+            errorGlobal.classList.add('mostrar');
+            return false;
+        }
+        
+        const condicion = evaluarCondicion(valor, operador, comparar);
+        const textoCondicion = `${valor} ${obtenerTextoOperador(operador)} ${comparar}`;
+        
+        const lineas = [];
+        lineas.push({
+            texto: `Evaluando: if (${textoCondicion})`,
+            esVerdadero: condicion
+        });
+        
+        if (condicion) {
+            lineas.push({
+                texto: `✓ La condición es VERDADERA → Se ejecuta el bloque del if.`,
+                esVerdadero: true
+            });
+        } else {
+            lineas.push({
+                texto: `✗ La condición es FALSA → No se ejecuta el bloque del if.`,
+                esVerdadero: false
+            });
+        }
+        
+        renderizarResultados(lineas, condicion);
+        estadoSimulacion.innerHTML = `Simulacion IF completada. Condicion: ${textoCondicion} = ${condicion ? 'VERDADERA' : 'FALSA'}`;
+        return true;
+    }
+    
+    function simularIfElse() {
+        const valor = parseFloat(document.getElementById('ieValor').value);
+        const operador = document.getElementById('ieOperador').value;
+        const comparar = parseFloat(document.getElementById('ieComparar').value);
+        
+        if (isNaN(valor) || isNaN(comparar)) {
+            errorGlobal.innerHTML = 'Error: Ingrese valores numéricos válidos.';
+            errorGlobal.classList.add('mostrar');
+            return false;
+        }
+        
+        const condicion = evaluarCondicion(valor, operador, comparar);
+        const textoCondicion = `${valor} ${obtenerTextoOperador(operador)} ${comparar}`;
+        
+        const lineas = [];
+        lineas.push({
+            texto: `Evaluando: if (${textoCondicion})`,
+            esVerdadero: condicion
+        });
+        
+        if (condicion) {
+            lineas.push({
+                texto: `✓ La condición es VERDADERA → Se ejecuta el bloque del if.`,
+                esVerdadero: true
+            });
+            lineas.push({
+                texto: `El bloque else NO se ejecuta.`,
+                esVerdadero: false
+            });
+        } else {
+            lineas.push({
+                texto: `✗ La condición es FALSA → Se ejecuta el bloque del else.`,
+                esVerdadero: false
+            });
+        }
+        
+        renderizarResultados(lineas, condicion);
+        estadoSimulacion.innerHTML = `Simulacion IF-ELSE completada. Condicion: ${textoCondicion} = ${condicion ? 'VERDADERA (if)' : 'FALSA (else)'}`;
+        return true;
+    }
+    
+    function renderizarResultados(lineas, resultadoFinal) {
+        contenedorVisual.innerHTML = '';
+        
+        for(let i = 0; i < lineas.length; i++) {
+            const linea = lineas[i];
+            const div = document.createElement('div');
+            div.className = 'linea-evaluacion';
+            if (linea.esVerdadero === true) div.classList.add('verdadero');
+            else if (linea.esVerdadero === false) div.classList.add('falso');
+            
+            const distintivo = document.createElement('span');
+            distintivo.className = 'indice-evaluacion';
+            distintivo.textContent = `${i+1}`;
+            
+            const texto = document.createElement('span');
+            texto.innerHTML = linea.texto;
+            
+            div.appendChild(distintivo);
+            div.appendChild(texto);
+            contenedorVisual.appendChild(div);
+        }
+        
+        const resultadoDiv = document.createElement('div');
+        resultadoDiv.className = 'resultado-final';
+        if (estructuraActual === 'if') {
+            resultadoDiv.innerHTML = resultadoFinal ? 'RESULTADO: La condición era VERDADERA → Se ejecutó el bloque if.' : 'RESULTADO: La condición era FALSA → No se ejecutó ningún bloque.';
+            resultadoDiv.classList.add(resultadoFinal ? 'verdadero' : 'falso');
+        } else {
+            resultadoDiv.innerHTML = resultadoFinal ? 'RESULTADO: Se ejecutó el bloque IF' : 'RESULTADO: Se ejecutó el bloque ELSE';
+            resultadoDiv.classList.add(resultadoFinal ? 'verdadero' : 'falso');
+        }
+        contenedorVisual.appendChild(resultadoDiv);
+        
+        const educativoDiv = document.createElement('div');
+        educativoDiv.className = 'mensaje-educativo';
+        if (estructuraActual === 'if') {
+            educativoDiv.innerHTML = '<strong>Explicación:</strong> La sentencia if evalúa una condición. Si es verdadera (true), ejecuta el bloque de código. Si es falsa (false), simplemente lo omite.';
+        } else {
+            educativoDiv.innerHTML = '<strong>Explicación:</strong> if-else proporciona dos caminos: uno para cuando la condición es verdadera y otro para cuando es falsa. Siempre se ejecuta uno de los dos bloques.';
+        }
+        contenedorVisual.appendChild(educativoDiv);
+    }
+    
+    function simular() {
+        errorGlobal.classList.remove('mostrar');
+        errorGlobal.innerHTML = '';
+        
+        if (estructuraActual === 'if') {
+            simularIf();
+        } else if (estructuraActual === 'ifelse') {
+            simularIfElse();
+        }
+    }
+    
+    botonesEstructura.forEach(boton => {
+        boton.addEventListener('click', (e) => {
+            const estructura = boton.getAttribute('data-estructura');
+            activarEstructura(estructura);
+        });
+    });
+    
+    botonSimular.addEventListener('click', () => {
+        simular();
+    });
+    
+    function inicializar() {
+        activarEstructura('if');
+        simularIf();
+    }
+    
+    inicializar();
+</script>
+</body>
+</html>

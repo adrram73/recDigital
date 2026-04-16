@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Visualizador de Ciclos | For, While, Do-While </title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: linear-gradient(145deg, #f0f7ff 0%, #e9eef5 100%);
+            color: #1a2c3e;
+            padding: 1.5rem;
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        .main-container {
+            max-width: 1300px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(1px);
+            border-radius: 2rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: #0b2b3b;
+            color: white;
+            padding: 1.2rem 2rem;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        header h1 span {
+            background: #ffb74d;
+            padding: 0.2rem 0.8rem;
+            border-radius: 60px;
+            font-size: 1rem;
+            color: #1e2f3a;
+        }
+
+        header p {
+            margin-top: 0.4rem;
+            opacity: 0.85;
+            font-size: 0.9rem;
+        }
+
+        .input-area {
+            background: white;
+            padding: 1.8rem 2rem;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .cycle-selector {
+            margin-bottom: 1.5rem;
+        }
+
+        .cycle-selector label {
+            font-weight: 700;
+            display: block;
+            margin-bottom: 0.6rem;
+            color: #0f4c5f;
+            font-size: 1rem;
+        }
+
+        .cycle-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .cycle-btn {
+            flex: 0 1 auto;
+            min-width: 100px;
+            background: #eef2f9;
+            border: none;
+            padding: 0.7rem 1.2rem;
+            border-radius: 2.5rem;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: monospace;
+            color: #1e4663;
+        }
+
+        .cycle-btn.active {
+            background: #2c7da0;
+            color: white;
+            box-shadow: 0 4px 10px rgba(44,125,160,0.3);
+        }
+
+        .param-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            margin: 1.5rem 0 1.2rem 0;
+            align-items: flex-end;
+        }
+
+        .param-box {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .param-box label {
+            display: block;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            color: #2c6979;
+            margin-bottom: 0.3rem;
+        }
+
+        .param-box input {
+            width: 100%;
+            padding: 0.7rem;
+            border-radius: 1rem;
+            border: 1.5px solid #cbdbe2;
+            font-weight: 600;
+            text-align: center;
+            font-size: 1rem;
+            background: #fefefe;
+            transition: 0.2s;
+        }
+
+        .param-box input:focus {
+            border-color: #2c7da0;
+            outline: none;
+            box-shadow: 0 0 0 2px #9ac7db;
+        }
+
+        .param-box input.error-input {
+            border-color: #e53e3e;
+            background-color: #fff5f5;
+        }
+
+        .simulate-btn {
+            background: #1f7b4d;
+            color: white;
+            border: none;
+            padding: 0.7rem 2rem;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 2.5rem;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 0.5rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            min-width: 180px;
+        }
+
+        .simulate-btn:hover {
+            background: #0f5f3a;
+            transform: scale(0.98);
+        }
+
+        .info-note {
+            font-size: 0.75rem;
+            background: #f0f3f8;
+            border-radius: 1rem;
+            padding: 0.4rem 1rem;
+            margin-top: 1rem;
+            color: #2c5a6e;
+        }
+
+        .error-message-global {
+            background: #fed7d7;
+            color: #c53030;
+            padding: 0.5rem 1rem;
+            border-radius: 1rem;
+            font-size: 0.8rem;
+            margin-top: 0.8rem;
+            font-weight: 500;
+            display: none;
+        }
+
+        .error-message-global.show {
+            display: block;
+        }
+
+        .results-area {
+            background: #f8fafd;
+            padding: 1.8rem 2rem;
+        }
+
+        .cycle-info {
+            background: #eef2fc;
+            border-radius: 1.2rem;
+            padding: 0.8rem 1.2rem;
+            margin-bottom: 1.5rem;
+            font-family: monospace;
+            font-size: 0.95rem;
+            border-left: 6px solid #2c7da0;
+        }
+
+        .visual-track {
+            background: #11161c;
+            border-radius: 1.2rem;
+            padding: 1.2rem;
+            color: #bbf0ff;
+            font-family: 'Courier New', monospace;
+            margin-bottom: 1rem;
+            min-height: 250px;
+            max-height: 450px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .iteration-line {
+            display: flex;
+            align-items: baseline;
+            flex-wrap: wrap;
+            background: #1e2a32;
+            margin: 4px 0;
+            padding: 8px 14px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            transition: all 0.15s;
+        }
+
+        .iteration-index {
+            font-weight: bold;
+            background: #ffb347;
+            color: #1e2a32;
+            border-radius: 30px;
+            padding: 0 10px;
+            margin-right: 14px;
+            font-size: 0.75rem;
+            line-height: 1.8;
+        }
+
+        .iteration-message {
+            font-family: monospace;
+            word-break: break-word;
+        }
+
+        .educational-message {
+            background: #2a4a6e;
+            border-left: 5px solid #ffb347;
+            padding: 12px 16px;
+            margin-top: 12px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            color: #ffecb3;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .educational-message strong {
+            color: #ffb347;
+        }
+
+        .empty-sim {
+            color: #8aaec0;
+            text-align: center;
+            padding: 2rem;
+            font-style: italic;
+        }
+
+        .status-badge {
+            background: #e2eaf5;
+            border-radius: 1rem;
+            padding: 0.5rem 1rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+            text-align: center;
+            margin-top: 1rem;
+            color: #1e4663;
+        }
+
+        @media (max-width: 760px) {
+            body {
+                padding: 0.8rem;
+            }
+            .input-area, .results-area {
+                padding: 1.2rem;
+            }
+            .param-group {
+                gap: 0.8rem;
+            }
+            .cycle-btn {
+                min-width: 80px;
+                padding: 0.5rem 0.8rem;
+                font-size: 0.9rem;
+            }
+            .simulate-btn {
+                width: 100%;
+            }
+            .iteration-line {
+                font-size: 0.7rem;
+            }
+        }
+
+        button {
+            user-select: none;
+        }
+    </style>
+</head>
+<body>
+<div class="main-container">
+    <header>
+        <h1>CICLOS  <span>For · While · Do-While</span></h1>
+        <p> | Simulacion paso a paso | Visualiza como se ejecuta cada ciclo</p>
+    </header>
+
+    <div class="input-area">
+        <div class="cycle-selector">
+            <label>1. Elige el tipo de ciclo:</label>
+            <div class="cycle-buttons" id="cycleButtons">
+                <button data-cycle="for" class="cycle-btn active">for</button>
+                <button data-cycle="while" class="cycle-btn">while</button>
+                <button data-cycle="dowhile" class="cycle-btn">do-while</button>
+            </div>
+        </div>
+
+        <div class="param-group">
+            <div class="param-box">
+                <label>Valor Inicial</label>
+                <input type="number" id="startVal" value="1" step="1">
+            </div>
+            <div class="param-box">
+                <label>Valor Final (condicion)</label>
+                <input type="number" id="endVal" value="5" step="1">
+            </div>
+            <div class="param-box">
+                <label>Incremento / paso</label>
+                <input type="number" id="stepVal" value="1" step="1">
+            </div>
+            <div class="param-box" style="flex: 0.5; min-width: 130px;">
+                <button id="simulateBtn" class="simulate-btn">SIMULAR CICLO</button>
+            </div>
+        </div>
+        
+        <div id="globalErrorMsg" class="error-message-global"></div>
+        
+        <div class="info-note">
+            Nota: Para while y do-while el incremento se aplica dentro del cuerpo del ciclo. Se respeta paso positivo o negativo.
+        </div>
+    </div>
+
+    <div class="results-area">
+        <div class="cycle-info" id="cycleDescription">
+            <strong>Ciclo FOR</strong>: repite un bloque con un contador definido (inicio, condicion, incremento).
+        </div>
+        <div id="visualContainer" class="visual-track">
+            <div class="empty-sim">Selecciona un ciclo y valores validos, luego presiona SIMULAR CICLO</div>
+        </div>
+        <div class="status-badge" id="infoStatus">
+            Esperando simulacion...
+        </div>
+        <div style="font-size:0.7rem; text-align:center; margin-top: 0.8rem; color: #5f7f9a;">
+            Cada linea representa una iteracion. Se muestra el valor actual de la variable de control.
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentCycle = 'for';
+
+    const cycleBtns = document.querySelectorAll('.cycle-btn');
+    const startInput = document.getElementById('startVal');
+    const endInput = document.getElementById('endVal');
+    const stepInput = document.getElementById('stepVal');
+    const simulateBtn = document.getElementById('simulateBtn');
+    const visualContainer = document.getElementById('visualContainer');
+    const cycleDescriptionSpan = document.getElementById('cycleDescription');
+    const infoStatusSpan = document.getElementById('infoStatus');
+    const globalErrorMsg = document.getElementById('globalErrorMsg');
+
+    function removeErrorHighlights() {
+        startInput.classList.remove('error-input');
+        endInput.classList.remove('error-input');
+        stepInput.classList.remove('error-input');
+        globalErrorMsg.classList.remove('show');
+        globalErrorMsg.innerHTML = '';
+    }
+
+    function showInputError(message, ...inputs) {
+        globalErrorMsg.innerHTML = message;
+        globalErrorMsg.classList.add('show');
+        inputs.forEach(input => {
+            if(input) input.classList.add('error-input');
+        });
+    }
+
+    function validateAndGetValues() {
+        removeErrorHighlights();
+        
+        let startRaw = startInput.value.trim();
+        let endRaw = endInput.value.trim();
+        let stepRaw = stepInput.value.trim();
+        
+        let hasError = false;
+        let start = null, end = null, step = null;
+        
+        if (startRaw === "") {
+            showInputError("Error: El campo Valor Inicial esta vacio. Ingrese un numero.", startInput);
+            hasError = true;
+        } else {
+            start = parseFloat(startRaw);
+            if (isNaN(start)) {
+                showInputError("Error: Valor Inicial debe ser un numero valido (ej: 1, -3, 2.5).", startInput);
+                hasError = true;
+            }
+        }
+        
+        if (endRaw === "") {
+            showInputError("Error: El campo Valor Final esta vacio. Ingrese un numero.", endInput);
+            hasError = true;
+        } else {
+            end = parseFloat(endRaw);
+            if (isNaN(end)) {
+                showInputError("Error: Valor Final debe ser un numero valido (ej: 5, 0, -2).", endInput);
+                hasError = true;
+            }
+        }
+        
+        if (stepRaw === "") {
+            showInputError("Error: El campo Incremento / paso esta vacio. Ingrese un numero (diferente de cero recomendado).", stepInput);
+            hasError = true;
+        } else {
+            step = parseFloat(stepRaw);
+            if (isNaN(step)) {
+                showInputError("Error: Incremento debe ser un numero valido (ej: 1, -1, 0.5).", stepInput);
+                hasError = true;
+            }
+        }
+        
+        if (!hasError && start !== null && end !== null && step !== null && step === 0) {
+            showInputError("Advertencia: El incremento es 0. Esto generaria un ciclo infinito (nunca cambia el valor). Para simular se tomara un incremento automatico sugerido. Corrige el valor para un comportamiento esperado.", stepInput);
+            return { valid: false, start: null, end: null, step: null, error: "stepZero" };
+        }
+        
+        if (hasError) {
+            return { valid: false, start: null, end: null, step: null, error: "invalid" };
+        }
+        
+        return { valid: true, start: start, end: end, step: step, error: null };
+    }
+
+    function setActiveCycle(cycle) {
+        currentCycle = cycle;
+        cycleBtns.forEach(btn => {
+            const btnCycle = btn.getAttribute('data-cycle');
+            if (btnCycle === cycle) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        });
+        updateDescriptionText();
+        if(infoStatusSpan) {
+            infoStatusSpan.innerHTML = `Ciclo cambiado a ${getCycleDisplayName(cycle)}. Presiona "SIMULAR CICLO" para ejecutar.`;
+        }
+        if(visualContainer.querySelector('.empty-sim') === null && visualContainer.children.length > 0) {
+        } else if(visualContainer.children.length === 0 || visualContainer.querySelector('.empty-sim')) {
+            if(!visualContainer.querySelector('.empty-sim') && visualContainer.children.length === 0){
+                visualContainer.innerHTML = '<div class="empty-sim">Presiona "SIMULAR CICLO" para ver la simulacion</div>';
+            }
+        }
+        removeErrorHighlights();
+    }
+
+    function getCycleDisplayName(cycle) {
+        if(cycle === 'for') return 'FOR';
+        if(cycle === 'while') return 'WHILE';
+        return 'DO-WHILE';
+    }
+
+    function updateDescriptionText() {
+        if(currentCycle === 'for') {
+            cycleDescriptionSpan.innerHTML = `<strong>Ciclo FOR</strong>: Estructura definida. <em>for(inicializacion; condicion; incremento) { ... }</em>. Se ejecuta mientras se cumpla la condicion.`;
+        } else if(currentCycle === 'while') {
+            cycleDescriptionSpan.innerHTML = `<strong>Ciclo WHILE</strong>: Estructura condicional al inicio. <em>while(condicion) { ... incremento }</em>. Puede ejecutarse 0 o mas veces.`;
+        } else {
+            cycleDescriptionSpan.innerHTML = `<strong>Ciclo DO-WHILE</strong>: Ejecuta el bloque al menos una vez, luego evalua condicion. <em>do { ... } while(condicion);</em>`;
+        }
+    }
+
+    function checkAndAddEducationalMessage(iterations, start, end, step, cycleType) {
+        if (cycleType !== 'dowhile') return null;
+        if (iterations.length !== 1) return null;
+        
+        let conditionWasFalse = false;
+        if (step > 0) {
+            conditionWasFalse = (start > end);
+        } else if (step < 0) {
+            conditionWasFalse = (start < end);
+        }
+        
+        if (conditionWasFalse) {
+            return {
+                title: " Diferencia clave del do-while",
+                message: `El ciclo do-while ejecuto UNA iteracion (con i = ${start}) aunque la condicion era falsa (${start} ${step > 0 ? '≤' : '≥'} ${end} es FALSO). Esto ocurre porque do-while evalúa la condicion DESPUES de ejecutar el bloque, garantizando al menos una ejecucion. En contraste, for y while evaluan la condicion ANTES y no ejecutarian ninguna iteracion en este caso.`
+            };
+        }
+        return null;
+    }
+
+    function simulateCycle() {
+        const validation = validateAndGetValues();
+        if (!validation.valid) {
+            if (validation.error === "stepZero") {
+                let start = parseFloat(startInput.value.trim());
+                let end = parseFloat(endInput.value.trim());
+                let suggestedStep = (start <= end) ? 1 : -1;
+                if (!isNaN(start) && !isNaN(end)) {
+                    stepInput.value = suggestedStep;
+                    stepInput.classList.remove('error-input');
+                    globalErrorMsg.classList.remove('show');
+                    globalErrorMsg.innerHTML = '';
+                } else {
+                    return;
+                }
+            } else {
+                return;
+            }
+        }
+        
+        let start = validation.valid ? validation.start : parseFloat(startInput.value);
+        let end = validation.valid ? validation.end : parseFloat(endInput.value);
+        let step = validation.valid ? validation.step : parseFloat(stepInput.value);
+        
+        if (isNaN(start)) start = 0;
+        if (isNaN(end)) end = 5;
+        if (isNaN(step) || step === 0) {
+            step = (start <= end) ? 1 : -1;
+            stepInput.value = step;
+        }
+
+        let iterations = [];
+
+        if (currentCycle === 'for') {
+            let i = start;
+            let maxIterGuard = 0;
+            while (maxIterGuard < 1000) {
+                let condOk = false;
+                if (step > 0) {
+                    condOk = (i <= end);
+                } else if (step < 0) {
+                    condOk = (i >= end);
+                } else {
+                    condOk = false;
+                }
+                if (!condOk) break;
+
+                iterations.push({
+                    indexValue: i,
+                    message: `Iteracion con i = ${i} → Se ejecuta el bloque del ciclo. ${step>0? 'Incremento +'+step : 'Decremento '+step}`
+                });
+                i += step;
+                maxIterGuard++;
+            }
+            if(iterations.length === 0) {
+                iterations.push({ indexValue: null, message: `El ciclo FOR no ejecuto ninguna iteracion. Condicion inicial falsa (inicio=${start}, fin=${end}, paso=${step}).` });
+            }
+        } 
+        else if (currentCycle === 'while') {
+            let i = start;
+            let safeGuard = 0;
+            while (safeGuard < 1000) {
+                let condOk = false;
+                if (step > 0) {
+                    condOk = (i <= end);
+                } else if (step < 0) {
+                    condOk = (i >= end);
+                } else {
+                    condOk = false;
+                }
+                if (!condOk) break;
+                
+                iterations.push({
+                    indexValue: i,
+                    message: `[while] i = ${i} → se ejecuta el bloque. Luego se aplica incremento de ${step}.`
+                });
+                i += step;
+                safeGuard++;
+            }
+            if(iterations.length === 0) {
+                iterations.push({ indexValue: null, message: `El ciclo WHILE no ejecuto ninguna iteracion (condicion inicial falsa: ${start} ${step>0 ? '<=' : '>='} ${end} ?)` });
+            }
+        } 
+        else if (currentCycle === 'dowhile') {
+            let i = start;
+            let safeGuard = 0;
+            let firstExecution = true;
+            while (safeGuard < 1000) {
+                let executeBody = false;
+                if (firstExecution) {
+                    executeBody = true;
+                    firstExecution = false;
+                } else {
+                    let condOk = false;
+                    if (step > 0) {
+                        condOk = (i <= end);
+                    } else if (step < 0) {
+                        condOk = (i >= end);
+                    } else {
+                        condOk = false;
+                    }
+                    if (!condOk) break;
+                    executeBody = true;
+                }
+                
+                if (executeBody) {
+                    let message = `[do-while] i = ${i} → Bloque ejecutado. ${!firstExecution ? 'Condicion verdadera, siguiente iteracion.' : 'Primera ejecucion garantizada.'}`;
+                    iterations.push({
+                        indexValue: i,
+                        message: message
+                    });
+                    i += step;
+                } else {
+                    break;
+                }
+                safeGuard++;
+            }
+            if(iterations.length === 0) {
+                if(iterations.length === 0 && safeGuard === 0){
+                    iterations.push({ indexValue: start, message: `[do-while] Primera ejecucion con i = ${start} (el bloque se ejecuta siempre al menos una vez). Luego se incrementa.` });
+                }
+            }
+        }
+
+        const educationalMsg = checkAndAddEducationalMessage(iterations, start, end, step, currentCycle);
+        renderIterations(iterations, educationalMsg);
+        
+        let totalIter = iterations.length;
+        let lastMsg = "";
+        if(iterations.length > 0 && iterations[0].indexValue !== undefined) {
+            let lastVal = iterations[iterations.length-1].indexValue;
+            lastMsg = ` | Ultimo valor procesado: ${(lastVal !== null && lastVal !== undefined) ? lastVal : 'N/A'}`;
+        }
+        if(infoStatusSpan) {
+            infoStatusSpan.innerHTML = `Simulacion completada para ciclo ${getCycleDisplayName(currentCycle)}. Iteraciones mostradas: ${totalIter}.${lastMsg}`;
+        }
+    }
+
+    function renderIterations(iterations, educationalMsg = null) {
+        visualContainer.innerHTML = '';
+        if(!iterations || iterations.length === 0) {
+            visualContainer.innerHTML = '<div class="empty-sim">No se generaron iteraciones. Verifica parametros (inicio, fin, paso).</div>';
+            return;
+        }
+        
+        for(let idx = 0; idx < iterations.length; idx++) {
+            const iter = iterations[idx];
+            const div = document.createElement('div');
+            div.className = 'iteration-line';
+            
+            const badgeSpan = document.createElement('span');
+            badgeSpan.className = 'iteration-index';
+            badgeSpan.textContent = `#${idx+1}`;
+            
+            const msgSpan = document.createElement('span');
+            msgSpan.className = 'iteration-message';
+            if(iter.indexValue !== undefined && iter.indexValue !== null) {
+                msgSpan.innerHTML = `<strong>valor = ${iter.indexValue}</strong> → ${iter.message}`;
+            } else {
+                msgSpan.innerHTML = `${iter.message}`;
+            }
+            
+            div.appendChild(badgeSpan);
+            div.appendChild(msgSpan);
+            visualContainer.appendChild(div);
+        }
+        
+        const summaryDiv = document.createElement('div');
+        summaryDiv.style.marginTop = '12px';
+        summaryDiv.style.fontSize = '0.7rem';
+        summaryDiv.style.textAlign = 'center';
+        summaryDiv.style.background = '#1e2a32';
+        summaryDiv.style.padding = '8px';
+        summaryDiv.style.borderRadius = '20px';
+        summaryDiv.style.color = '#b7e0ff';
+        if(currentCycle === 'for') {
+            summaryDiv.innerHTML = 'El ciclo for itera un numero conocido de veces, controlando inicio, condicion e incremento en una sola linea.';
+        } else if(currentCycle === 'while') {
+            summaryDiv.innerHTML = 'El ciclo while verifica la condicion ANTES de cada iteracion. Puede no ejecutarse.';
+        } else {
+            summaryDiv.innerHTML = 'El ciclo do-while ejecuta el bloque al menos UNA VEZ, luego evalua la condicion para repetir.';
+        }
+        visualContainer.appendChild(summaryDiv);
+        
+        if (educationalMsg) {
+            const eduDiv = document.createElement('div');
+            eduDiv.className = 'educational-message';
+            eduDiv.innerHTML = `<strong> ${educationalMsg.title}</strong><br>${educationalMsg.message}`;
+            visualContainer.appendChild(eduDiv);
+        }
+    }
+
+    function onSimulate() {
+        const validation = validateAndGetValues();
+        if (!validation.valid && validation.error !== "stepZero") {
+            return;
+        }
+        if (validation.error === "stepZero") {
+            let start = parseFloat(startInput.value.trim());
+            let end = parseFloat(endInput.value.trim());
+            let step = parseFloat(stepInput.value.trim());
+            if (!isNaN(start) && !isNaN(end) && !isNaN(step) && step === 0) {
+                let suggestedStep = (start <= end) ? 1 : -1;
+                stepInput.value = suggestedStep;
+                stepInput.classList.remove('error-input');
+                globalErrorMsg.classList.remove('show');
+                globalErrorMsg.innerHTML = `Se ha ajustado automaticamente el incremento a ${suggestedStep} para evitar ciclo infinito.`;
+                setTimeout(() => {
+                    if(globalErrorMsg.innerHTML.includes("ajustado automaticamente")) {
+                        globalErrorMsg.classList.remove('show');
+                    }
+                }, 3000);
+            }
+        }
+        simulateCycle();
+    }
+
+    cycleBtns.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            const cycle = btn.getAttribute('data-cycle');
+            if(cycle === 'for') setActiveCycle('for');
+            else if(cycle === 'while') setActiveCycle('while');
+            else if(cycle === 'dowhile') setActiveCycle('dowhile');
+            removeErrorHighlights();
+        });
+    });
+
+    simulateBtn.addEventListener('click', () => {
+        onSimulate();
+    });
+    
+    startInput.addEventListener('input', () => {
+        startInput.classList.remove('error-input');
+        if(globalErrorMsg.innerHTML.includes("Valor Inicial")) {
+            globalErrorMsg.classList.remove('show');
+            globalErrorMsg.innerHTML = '';
+        }
+    });
+    endInput.addEventListener('input', () => {
+        endInput.classList.remove('error-input');
+        if(globalErrorMsg.innerHTML.includes("Valor Final")) {
+            globalErrorMsg.classList.remove('show');
+            globalErrorMsg.innerHTML = '';
+        }
+    });
+    stepInput.addEventListener('input', () => {
+        stepInput.classList.remove('error-input');
+        if(globalErrorMsg.innerHTML.includes("Incremento") || globalErrorMsg.innerHTML.includes("paso")) {
+            globalErrorMsg.classList.remove('show');
+            globalErrorMsg.innerHTML = '';
+        }
+    });
+
+    function initDefaultSimulation() {
+        currentCycle = 'for';
+        setActiveCycle('for');
+        startInput.value = 1;
+        endInput.value = 5;
+        stepInput.value = 1;
+        removeErrorHighlights();
+        simulateCycle();
+    }
+
+    initDefaultSimulation();
+</script>
+</body>
+</html>
